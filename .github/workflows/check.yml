@@ -24,14 +24,14 @@ jobs:
         run: |
           mkdir -p /tmp/runtime && chmod 700 /tmp/runtime
           cat > /tmp/run.sh <<'SCRIPT'
-          export XDG_RUNTIME_DIR=/tmp/runtime QT_LOGGING_RULES="js.debug=true;qml.debug=true"
+          export XDG_RUNTIME_DIR=/tmp/runtime QT_LOGGING_RULES="*.debug=true;kf.*.debug=false;qt.*.debug=false"
           plasmoidviewer -a io.github.aurora_stfm.valance -f planar -s 560x800 > /tmp/viewer.log 2>&1 &
           sleep 25
           import -window root -crop 640x880+0+0 /tmp/valance.png
           kill %1 || true
           SCRIPT
           HOME=/tmp/home dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh
-          grep -v "portal\|dbus-daemon" /tmp/viewer.log || true
+          grep -v "portal\|dbus-daemon\|fuse" /tmp/viewer.log | tail -80 || true
           if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError)|io.github.aurora_stfm.valance/.*qml:[0-9]+" /tmp/viewer.log; then
             echo "::error::QML errors while loading the widget"; exit 1
           fi
@@ -39,7 +39,7 @@ jobs:
       - name: Print the screenshot (base64 PNG, for reading from the log)
         if: always()
         run: |
-          echo "SCREENSHOT-BEGIN"; base64 -w0 /tmp/valance.png 2>/dev/null; echo; echo "SCREENSHOT-END"
+          echo "SCREENSHOT-BEGIN"; base64 -w 4000 /tmp/valance.png 2>/dev/null; echo "SCREENSHOT-END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

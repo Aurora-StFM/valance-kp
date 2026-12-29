@@ -67,6 +67,8 @@ PlasmoidItem {
         onTriggered: media.refresh()
     }
 
+    Component.onCompleted: console.debug("Valance: widget loaded")
+
     fullRepresentation: FullRepresentation {
         services: root.services
         plasmoidItem: root
