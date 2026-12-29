@@ -28,6 +28,9 @@ PlasmaExtras.Representation {
 
     collapseMarginsHint: true
 
+    // CI checks for this line (debug output is off by default).
+    Component.onCompleted: console.debug("Valance: popup ready")
+
     function openSettings(kcm: string): void {
         KCMUtils.KCMLauncher.openSystemSettings(kcm);
         full.plasmoidItem.expanded = false;

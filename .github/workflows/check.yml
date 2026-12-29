@@ -19,20 +19,27 @@ jobs:
           qmlformat=$(ls /usr/lib64/qt6/bin/qmlformat /usr/bin/qmlformat* 2>/dev/null | head -1)
           for f in $(find package -name '*.qml'); do "$qmlformat" "$f" > /dev/null || { echo "::error file=$f::does not parse"; exit 1; }; done
       - name: Install the widget
-        run: bash install.sh
+        run: HOME=/tmp/home bash install.sh
       - name: Load it in plasmoidviewer and take a screenshot
         run: |
+          mkdir -p /tmp/runtime && chmod 700 /tmp/runtime
           cat > /tmp/run.sh <<'SCRIPT'
-          plasmoidviewer -a io.github.aurora_stfm.valance -f planar -s 520x760 > /tmp/viewer.log 2>&1 &
+          export XDG_RUNTIME_DIR=/tmp/runtime QT_LOGGING_RULES="js.debug=true;qml.debug=true"
+          plasmoidviewer -a io.github.aurora_stfm.valance -f planar -s 560x800 > /tmp/viewer.log 2>&1 &
           sleep 25
-          import -window root /tmp/valance.png
+          import -window root -crop 640x880+0+0 /tmp/valance.png
           kill %1 || true
           SCRIPT
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh
-          cat /tmp/viewer.log
-          if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError)|io.github.aurora_stfm.valance.*qml:[0-9]+" /tmp/viewer.log; then
+          HOME=/tmp/home dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh
+          grep -v "portal\|dbus-daemon" /tmp/viewer.log || true
+          if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError)|io.github.aurora_stfm.valance/.*qml:[0-9]+" /tmp/viewer.log; then
             echo "::error::QML errors while loading the widget"; exit 1
           fi
+          grep -q "Valance: popup ready" /tmp/viewer.log || { echo "::error::the popup never loaded"; exit 1; }
+      - name: Print the screenshot (base64 PNG, for reading from the log)
+        if: always()
+        run: |
+          echo "SCREENSHOT-BEGIN"; base64 -w0 /tmp/valance.png 2>/dev/null; echo; echo "SCREENSHOT-END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
