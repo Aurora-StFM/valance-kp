@@ -20,9 +20,9 @@ PlasmaExtras.Representation {
     required property var services   // from main.qml
     required property var plasmoidItem
 
-    // Phone-like proportions; wide enough for four tiles a row.
-    Layout.preferredWidth: Kirigami.Units.gridUnit * 24
-    Layout.minimumWidth: Kirigami.Units.gridUnit * 20
+    // Three tiles a row, wide enough for their names.
+    Layout.preferredWidth: Kirigami.Units.gridUnit * 26
+    Layout.minimumWidth: Kirigami.Units.gridUnit * 22
     Layout.preferredHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2
     Layout.maximumHeight: Layout.preferredHeight
 
@@ -86,8 +86,8 @@ PlasmaExtras.Representation {
 
     ColumnLayout {
         id: content
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
+        // Packed at the top; any extra height stays empty below.
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Kirigami.Units.largeSpacing }
         spacing: Kirigami.Units.largeSpacing
 
         RowLayout {
@@ -163,7 +163,7 @@ PlasmaExtras.Representation {
 
         GridLayout {
             Layout.fillWidth: true
-            columns: 4
+            columns: 3
             columnSpacing: Kirigami.Units.smallSpacing * 2
             rowSpacing: Kirigami.Units.smallSpacing * 2
 
@@ -256,7 +256,7 @@ PlasmaExtras.Representation {
                 onPressAndHold: full.openSettings("kcm_notifications")
             }
             ToggleTile {
-                iconName: "spectacle-symbolic"
+                iconName: "camera-photo-symbolic"
                 text: i18n("Screenshot")
                 subtitle: i18n("Region")
                 onClicked: {

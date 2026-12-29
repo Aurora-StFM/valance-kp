@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p /tmp/runtime && chmod 700 /tmp/runtime
           cat > /tmp/run.sh <<'SCRIPT'
-          export XDG_RUNTIME_DIR=/tmp/runtime QT_LOGGING_RULES="*.debug=true;kf.*.debug=false;qt.*.debug=false"
+          export XDG_RUNTIME_DIR=/tmp/runtime QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES="js.debug=true;qml.debug=true"
           plasmoidviewer -a io.github.aurora_stfm.valance -f planar -s 560x800 > /tmp/viewer.log 2>&1 &
           sleep 25
           import -window root -crop 640x880+0+0 /tmp/valance.png
@@ -35,6 +35,7 @@ jobs:
           if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError)|io.github.aurora_stfm.valance/.*qml:[0-9]+" /tmp/viewer.log; then
             echo "::error::QML errors while loading the widget"; exit 1
           fi
+          grep -q "Valance: widget loaded" /tmp/viewer.log || { echo "::error::the widget never loaded"; exit 1; }
           grep -q "Valance: popup ready" /tmp/viewer.log || { echo "::error::the popup never loaded"; exit 1; }
       - name: Print the screenshot (base64 PNG, for reading from the log)
         if: always()
