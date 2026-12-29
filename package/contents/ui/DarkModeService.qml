@@ -5,7 +5,7 @@
 import QtQuick
 
 Item {
-    id: service
+    id: svc
 
     required property Runner runner
     property string lightScheme: "BreezeLight"
@@ -16,7 +16,7 @@ Item {
 
     function refresh(): void {
         runner.run("kreadconfig6 --file kdeglobals --group General --key ColorScheme --default BreezeLight",
-                   (code, stdout) => { service.current = stdout.trim(); });
+                   (code, stdout) => { svc.current = stdout.trim(); });
     }
 
     function toggle(): void {

@@ -32,7 +32,9 @@ jobs:
           SCRIPT
           HOME=/tmp/home dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh
           grep -v "portal\|dbus-daemon\|fuse" /tmp/viewer.log | tail -80 || true
-          if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError)|io.github.aurora_stfm.valance/.*qml:[0-9]+" /tmp/viewer.log; then
+          # Errors, and warnings that point at real bugs (a property hiding
+          # one of Item's, deprecated signal parameters, wrong D-Bus calls).
+          if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign|is not declared)|overrides a member|Too many arguments|Service name cannot be empty" /tmp/viewer.log; then
             echo "::error::QML errors while loading the widget"; exit 1
           fi
           grep -q "Valance: widget loaded" /tmp/viewer.log || { echo "::error::the widget never loaded"; exit 1; }

@@ -6,7 +6,7 @@ import QtQuick
 import org.kde.plasma.workspace.dbus as DBus
 
 Item {
-    id: service
+    id: svc
 
     readonly property string active: String(props.properties.ActiveProfile ?? "")
     readonly property var profiles: {

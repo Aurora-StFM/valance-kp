@@ -6,18 +6,19 @@ import QtQuick
 import org.kde.plasma.workspace.dbus as DBus
 
 Item {
-    id: service
+    id: svc
 
     readonly property bool hasMode: props.properties.mode !== undefined
     readonly property bool available: Boolean(props.properties.available)
-    readonly property bool enabled: hasMode ? Number(props.properties.mode) !== 0
+    // Not "enabled": that would hide Item.enabled.
+    readonly property bool on: hasMode ? Number(props.properties.mode) !== 0
                                             : Boolean(props.properties.enabled)
 
     function toggle(): void {
         if (hasMode) {
-            props.properties.mode = enabled ? 0 : 1; // on: show for touch input
+            props.properties.mode = on ? 0 : 1; // on: show for touch input
         } else {
-            props.properties.enabled = !enabled;
+            props.properties.enabled = !on;
         }
         refreshSoon.restart();
     }

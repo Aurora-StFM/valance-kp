@@ -6,7 +6,7 @@
 import QtQuick
 
 Item {
-    id: service
+    id: svc
 
     required property Runner runner
     // The policy to go back to when unlocking (saved in the widget's settings).
@@ -38,8 +38,8 @@ Item {
                     foundPolicy = p[1];
                 }
             }
-            service.output = found;
-            service.policy = foundPolicy;
+            svc.output = found;
+            svc.policy = foundPolicy;
         });
     }
 

@@ -50,7 +50,7 @@ PlasmoidItem {
 
     // Things without change signals are read again each time the popup opens.
     onExpandedChanged: {
-        if (expanded) {
+        if (root.expanded) {
             brightness.refresh();
             keyboard.refresh();
             rotation.refresh();

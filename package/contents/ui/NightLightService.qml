@@ -6,7 +6,7 @@ import QtQuick
 import org.kde.plasma.workspace.dbus as DBus
 
 Item {
-    id: service
+    id: svc
 
     property int cookie: 0
 
@@ -20,7 +20,7 @@ Item {
             call("uninhibit", [new DBus.uint32(cookie)], "u", null);
             cookie = 0;
         } else if (on) {
-            call("inhibit", [], "", reply => { service.cookie = Number(reply.value); });
+            call("inhibit", [], "", reply => { svc.cookie = Number(reply.value); });
         }
     }
 

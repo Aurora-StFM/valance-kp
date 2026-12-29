@@ -215,8 +215,8 @@ PlasmaExtras.Representation {
                 visible: full.services.keyboard.available
                 iconName: "input-keyboard-virtual"
                 text: i18n("Keyboard")
-                subtitle: full.services.keyboard.enabled ? i18n("On-screen") : i18n("Off")
-                checked: full.services.keyboard.enabled
+                subtitle: full.services.keyboard.on ? i18n("On-screen") : i18n("Off")
+                checked: full.services.keyboard.on
                 onClicked: full.services.keyboard.toggle()
                 onPressAndHold: full.openSettings("kcm_virtualkeyboard")
             }
