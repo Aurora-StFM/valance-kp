@@ -1,0 +1,42 @@
+name: check
+on:
+  push:
+  pull_request:
+jobs:
+  fedora:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Plasma
+        run: >
+          dnf -y install --setopt=install_weak_deps=False
+          plasma-workspace plasma-sdk plasma-nm plasma-pa bluez-qt powerdevil kscreen libkscreen
+          kf6-kcmutils qt6-qtdeclarative-devel xorg-x11-server-Xvfb ImageMagick dbus-daemon
+          breeze-icon-theme google-noto-sans-fonts which
+      - name: Parse every QML file
+        run: |
+          qmlformat=$(ls /usr/lib64/qt6/bin/qmlformat /usr/bin/qmlformat* 2>/dev/null | head -1)
+          for f in $(find package -name '*.qml'); do "$qmlformat" "$f" > /dev/null || { echo "::error file=$f::does not parse"; exit 1; }; done
+      - name: Install the widget
+        run: bash install.sh
+      - name: Load it in plasmoidviewer and take a screenshot
+        run: |
+          cat > /tmp/run.sh <<'SCRIPT'
+          plasmoidviewer -a io.github.aurora_stfm.valance -f planar -s 520x760 > /tmp/viewer.log 2>&1 &
+          sleep 25
+          import -window root /tmp/valance.png
+          kill %1 || true
+          SCRIPT
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh
+          cat /tmp/viewer.log
+          if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError)|io.github.aurora_stfm.valance.*qml:[0-9]+" /tmp/viewer.log; then
+            echo "::error::QML errors while loading the widget"; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: |
+            /tmp/valance.png
+            /tmp/viewer.log

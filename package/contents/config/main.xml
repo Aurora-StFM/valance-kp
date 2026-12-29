@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="lightColorScheme" type="String">
+      <label>Colour scheme for light mode</label>
+      <default>BreezeLight</default>
+    </entry>
+    <entry name="darkColorScheme" type="String">
+      <label>Colour scheme for dark mode</label>
+      <default>BreezeDark</default>
+    </entry>
+    <entry name="unlockedRotationPolicy" type="String">
+      <label>Auto-rotate policy to restore when rotation is unlocked</label>
+      <default>always</default>
+    </entry>
+  </group>
+</kcfg>
