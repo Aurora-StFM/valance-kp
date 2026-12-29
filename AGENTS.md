@@ -29,6 +29,10 @@ maintainer's Surface Pro X (Fedora, aarch64) and ASUS ProArt PX13
   no other non-compiled way to lock rotation.
 - Night light: `inhibit`/`uninhibit` on `org.kde.KWin.NightLight`, like
   Plasma's own toggle (the newer `activateManual` is main-branch only).
+- With a `signature`, `asyncCall` converts each argument itself
+  (`toInt()`, `toString()`...): pass plain JS values. Wrapped values such as
+  `new DBus.int32(x)` become 0 or "" that way. It takes both callbacks
+  (resolve, reject) or neither.
 - Brightness: `org.kde.ScreenBrightness` (PowerDevil, Plasma 6.2+),
   `SetBrightness(value, 1)` to skip the on-screen indicator.
 

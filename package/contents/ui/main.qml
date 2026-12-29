@@ -15,6 +15,8 @@ PlasmoidItem {
     Plasmoid.icon: "preferences-system-symbolic"
     toolTipMainText: i18n("Quick settings")
     toolTipSubText: battery.label
+    // Always the status icons in the panel, the popup on tap.
+    preferredRepresentation: compactRepresentation
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
 
     switchWidth: Kirigami.Units.gridUnit * 20
@@ -68,6 +70,11 @@ PlasmoidItem {
     }
 
     Component.onCompleted: console.debug("Valance: widget loaded")
+
+    compactRepresentation: CompactRepresentation {
+        services: root.services
+        plasmoidItem: root
+    }
 
     fullRepresentation: FullRepresentation {
         services: root.services

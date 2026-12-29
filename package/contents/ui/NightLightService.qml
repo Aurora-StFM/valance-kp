@@ -17,7 +17,7 @@ Item {
 
     function toggle(): void {
         if (cookie !== 0) {
-            call("uninhibit", [new DBus.uint32(cookie)], "u", null);
+            call("uninhibit", [cookie], "u", null);
             cookie = 0;
         } else if (on) {
             call("inhibit", [], "", reply => { svc.cookie = Number(reply.value); });

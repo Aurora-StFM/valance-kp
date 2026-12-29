@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The popup: battery and a settings button on top, brightness and volume
-// sliders, the audio outputs, a grid of toggle tiles and what's playing.
+// The popup, in Plasma's own style: a heading with the battery and a
+// settings button, brightness and volume sliders, the audio outputs, a grid
+// of toggles and what's playing.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kcmutils as KCMUtils
@@ -20,10 +21,10 @@ PlasmaExtras.Representation {
     required property var services   // from main.qml
     required property var plasmoidItem
 
-    // Three tiles a row, wide enough for their names.
-    Layout.preferredWidth: Kirigami.Units.gridUnit * 26
-    Layout.minimumWidth: Kirigami.Units.gridUnit * 22
-    Layout.preferredHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2
+    // Three toggles a row, wide enough for their names.
+    Layout.preferredWidth: Kirigami.Units.gridUnit * 28
+    Layout.minimumWidth: Kirigami.Units.gridUnit * 24
+    Layout.preferredHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2 + (header ? header.implicitHeight : 0)
     Layout.maximumHeight: Layout.preferredHeight
 
     collapseMarginsHint: true
@@ -44,6 +45,13 @@ PlasmaExtras.Representation {
     readonly property var sink: PreferredDevice.sink
 
     SinkModel { id: sinks }
+
+    readonly property string volumeIcon: {
+        if (!sink || sink.muted) return "audio-volume-muted-symbolic";
+        const p = sink.volume / normalVolume;
+        return p <= 0 ? "audio-volume-muted-symbolic" : p < 0.34 ? "audio-volume-low-symbolic"
+             : p < 0.67 ? "audio-volume-medium-symbolic" : "audio-volume-high-symbolic";
+    }
 
     // ------------------------------------------------------------ network
 
@@ -84,24 +92,21 @@ PlasmaExtras.Representation {
 
     // ------------------------------------------------------------ layout
 
-    ColumnLayout {
-        id: content
-        // Packed at the top; any extra height stays empty below.
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Kirigami.Units.largeSpacing }
-        spacing: Kirigami.Units.largeSpacing
-
+    header: PlasmaExtras.PlasmoidHeading {
         RowLayout {
-            Layout.fillWidth: true
+            anchors.fill: parent
+            spacing: Kirigami.Units.smallSpacing
             Kirigami.Icon {
                 visible: full.services.battery.present
                 source: full.services.battery.iconName
                 implicitWidth: Kirigami.Units.iconSizes.smallMedium
                 implicitHeight: implicitWidth
             }
-            PlasmaComponents3.Label {
+            PlasmaExtras.Heading {
                 Layout.fillWidth: true
-                text: full.services.battery.label
-                font.weight: Font.DemiBold
+                level: 3
+                text: full.services.battery.present ? full.services.battery.label : i18n("Quick settings")
+                elide: Text.ElideRight
             }
             PlasmaComponents3.ToolButton {
                 icon.name: "configure"
@@ -114,19 +119,27 @@ PlasmaExtras.Representation {
                 PlasmaComponents3.ToolTip { text: parent.text }
             }
         }
+    }
 
-        BigSlider {
+    ColumnLayout {
+        id: content
+        // Packed at the top; any extra height stays empty below.
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Kirigami.Units.largeSpacing }
+        spacing: Kirigami.Units.largeSpacing
+
+        SliderRow {
             visible: full.services.brightness.available
             iconName: "brightness-high"
+            iconText: i18n("Brightness")
             value: full.services.brightness.ratio
             text: i18n("%1%", Math.round(value * 100))
             onMoved: value => full.services.brightness.setRatio(value)
         }
 
-        BigSlider {
+        SliderRow {
             visible: !!full.sink
-            iconName: !full.sink || full.sink.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
-            dimmed: !!full.sink && full.sink.muted
+            iconName: full.volumeIcon
+            iconText: full.sink && full.sink.muted ? i18n("Unmute") : i18n("Mute")
             value: full.sink ? Math.min(1, full.sink.volume / full.normalVolume) : 0
             text: full.sink && full.sink.muted ? i18n("Muted") : i18n("%1%", Math.round(value * 100))
             onMoved: value => {
@@ -164,10 +177,10 @@ PlasmaExtras.Representation {
         GridLayout {
             Layout.fillWidth: true
             columns: 3
-            columnSpacing: Kirigami.Units.smallSpacing * 2
-            rowSpacing: Kirigami.Units.smallSpacing * 2
+            columnSpacing: Kirigami.Units.smallSpacing
+            rowSpacing: Kirigami.Units.smallSpacing
 
-            ToggleTile {
+            QuickToggle {
                 visible: enabledConnections.wirelessHwEnabled
                 iconName: enabledConnections.wirelessEnabled ? "network-wireless-on" : "network-wireless-off"
                 text: i18n("Wi-Fi")
@@ -176,7 +189,7 @@ PlasmaExtras.Representation {
                 onClicked: nmHandler.enableWireless(!checked)
                 onPressAndHold: full.openSettings("kcm_networkmanagement")
             }
-            ToggleTile {
+            QuickToggle {
                 visible: full.bluetoothAvailable
                 iconName: BluezQt.Manager.bluetoothOperational ? "network-bluetooth-symbolic" : "network-bluetooth-inactive-symbolic"
                 text: i18n("Bluetooth")
@@ -190,7 +203,7 @@ PlasmaExtras.Representation {
                 onClicked: full.setBluetooth(!checked)
                 onPressAndHold: full.openSettings("kcm_bluetooth")
             }
-            ToggleTile {
+            QuickToggle {
                 iconName: full.airplane ? "network-flightmode-on" : "network-flightmode-off"
                 text: i18n("Airplane mode")
                 subtitle: full.airplane ? i18n("On") : i18n("Off")
@@ -202,7 +215,7 @@ PlasmaExtras.Representation {
                 }
                 onPressAndHold: full.openSettings("kcm_networkmanagement")
             }
-            ToggleTile {
+            QuickToggle {
                 visible: full.services.rotation.available
                 iconName: full.services.rotation.locked ? "rotation-locked-symbolic" : "rotation-allowed-symbolic"
                 text: i18n("Rotation")
@@ -211,7 +224,7 @@ PlasmaExtras.Representation {
                 onClicked: full.services.rotation.toggle()
                 onPressAndHold: full.openSettings("kcm_kscreen")
             }
-            ToggleTile {
+            QuickToggle {
                 visible: full.services.keyboard.available
                 iconName: "input-keyboard-virtual"
                 text: i18n("Keyboard")
@@ -220,7 +233,7 @@ PlasmaExtras.Representation {
                 onClicked: full.services.keyboard.toggle()
                 onPressAndHold: full.openSettings("kcm_virtualkeyboard")
             }
-            ToggleTile {
+            QuickToggle {
                 visible: full.services.power.available
                 iconName: full.services.power.iconName
                 text: i18n("Power")
@@ -229,7 +242,7 @@ PlasmaExtras.Representation {
                 onClicked: full.services.power.next()
                 onPressAndHold: full.openSettings("kcm_powerdevilprofilesconfig")
             }
-            ToggleTile {
+            QuickToggle {
                 visible: full.services.nightLight.available
                 iconName: full.services.nightLight.on ? "redshift-status-on" : "redshift-status-off"
                 text: i18n("Night light")
@@ -239,7 +252,7 @@ PlasmaExtras.Representation {
                 onClicked: full.services.nightLight.toggle()
                 onPressAndHold: full.openSettings("kcm_nightlight")
             }
-            ToggleTile {
+            QuickToggle {
                 iconName: "weather-clear-night-symbolic"
                 text: i18n("Dark mode")
                 subtitle: full.services.darkMode.dark ? i18n("On") : i18n("Off")
@@ -247,7 +260,7 @@ PlasmaExtras.Representation {
                 onClicked: full.services.darkMode.toggle()
                 onPressAndHold: full.openSettings("kcm_colors")
             }
-            ToggleTile {
+            QuickToggle {
                 iconName: full.doNotDisturb ? "notifications-disabled-symbolic" : "notifications-symbolic"
                 text: i18n("Do not disturb")
                 subtitle: full.doNotDisturb ? i18n("On") : i18n("Off")
@@ -255,10 +268,10 @@ PlasmaExtras.Representation {
                 onClicked: full.toggleDoNotDisturb()
                 onPressAndHold: full.openSettings("kcm_notifications")
             }
-            ToggleTile {
+            QuickToggle {
                 iconName: "camera-photo-symbolic"
                 text: i18n("Screenshot")
-                subtitle: i18n("Region")
+                subtitle: i18n("Select a region")
                 onClicked: {
                     full.plasmoidItem.expanded = false;
                     screenshotDelay.start(); // let the popup close first
@@ -268,6 +281,11 @@ PlasmaExtras.Representation {
                     full.services.runner.run("spectacle", null);
                 }
             }
+        }
+
+        Kirigami.Separator {
+            Layout.fillWidth: true
+            visible: full.services.media.available
         }
 
         MediaCard {

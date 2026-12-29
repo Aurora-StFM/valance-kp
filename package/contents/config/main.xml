@@ -12,6 +12,10 @@
       <label>Colour scheme for dark mode</label>
       <default>BreezeDark</default>
     </entry>
+    <entry name="showBatteryPercent" type="Bool">
+      <label>Show the battery percentage in the panel</label>
+      <default>true</default>
+    </entry>
     <entry name="unlockedRotationPolicy" type="String">
       <label>Auto-rotate policy to restore when rotation is unlocked</label>
       <default>always</default>

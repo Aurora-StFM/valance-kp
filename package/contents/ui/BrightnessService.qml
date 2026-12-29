@@ -32,7 +32,9 @@ Item {
             "path": "/org/kde/ScreenBrightness/" + displayName,
             "iface": "org.kde.ScreenBrightness.Display",
             "member": "SetBrightness",
-            "arguments": [new DBus.int32(target), new DBus.uint32(1)], // 1: no on-screen indicator
+            // Plain values: with a signature, the module converts each one
+            // itself (a wrapped DBus.int32 would turn into 0).
+            "arguments": [target, 1], // flags 1: no on-screen indicator
             "signature": "iu",
         });
     }

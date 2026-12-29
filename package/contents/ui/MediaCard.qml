@@ -6,25 +6,22 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents3
 
-Rectangle {
+Item {
     id: card
 
     required property MediaService media
 
     Layout.fillWidth: true
-    implicitHeight: Kirigami.Units.gridUnit * 4.2
-    radius: Kirigami.Units.gridUnit * 0.9
-    color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+    implicitHeight: Kirigami.Units.gridUnit * 3.5
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.largeSpacing
 
         Rectangle {
             Layout.preferredWidth: parent.height
             Layout.preferredHeight: parent.height
-            radius: Kirigami.Units.gridUnit * 0.5
+            radius: Kirigami.Units.cornerRadius
             color: Qt.alpha(Kirigami.Theme.textColor, 0.1)
             clip: true
             Image {

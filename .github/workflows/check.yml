@@ -18,35 +18,45 @@ jobs:
         run: |
           qmlformat=$(ls /usr/lib64/qt6/bin/qmlformat /usr/bin/qmlformat* 2>/dev/null | head -1)
           for f in $(find package -name '*.qml'); do "$qmlformat" "$f" > /dev/null || { echo "::error file=$f::does not parse"; exit 1; }; done
-      - name: Install the widget
-        run: HOME=/tmp/home bash install.sh
-      - name: Load it in plasmoidviewer and take a screenshot
+      - name: Load it in plasmoidviewer and take screenshots
         run: |
           mkdir -p /tmp/runtime && chmod 700 /tmp/runtime
+          # run <name> <form factor> <size>: load the installed widget, screenshot it.
           cat > /tmp/run.sh <<'SCRIPT'
           export XDG_RUNTIME_DIR=/tmp/runtime QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES="js.debug=true;qml.debug=true"
-          plasmoidviewer -a io.github.aurora_stfm.valance -f planar -s 560x800 > /tmp/viewer.log 2>&1 &
+          plasmoidviewer -a io.github.aurora_stfm.valance -f "$2" -s "$3" > "/tmp/$1.log" 2>&1 &
           sleep 25
-          import -window root -crop 640x880+0+0 /tmp/valance.png
+          import -window root -crop 800x900+0+0 "/tmp/$1.png"
           kill %1 || true
           SCRIPT
-          HOME=/tmp/home dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh
-          grep -v "portal\|dbus-daemon\|fuse" /tmp/viewer.log | tail -80 || true
-          # Errors, and warnings that point at real bugs (a property hiding
-          # one of Item's, deprecated signal parameters, wrong D-Bus calls).
-          if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign|is not declared)|overrides a member|Too many arguments|Service name cannot be empty" /tmp/viewer.log; then
-            echo "::error::QML errors while loading the widget"; exit 1
-          fi
-          grep -q "Valance: widget loaded" /tmp/viewer.log || { echo "::error::the widget never loaded"; exit 1; }
-          grep -q "Valance: popup ready" /tmp/viewer.log || { echo "::error::the popup never loaded"; exit 1; }
-      - name: Print the screenshot (base64 PNG, for reading from the log)
+          check() {
+            grep -v "portal\|dbus-daemon\|fuse" "/tmp/$1.log" | tail -60 || true
+            # Errors, and warnings that point at real bugs.
+            if grep -E "valance.*(Error|error:|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign|is not declared)|overrides a member|Too many arguments|Service name cannot be empty" "/tmp/$1.log"; then
+              echo "::error::QML errors in the $1 run"; exit 1
+            fi
+            grep -q "Valance: widget loaded" "/tmp/$1.log" || { echo "::error::the widget never loaded ($1)"; exit 1; }
+          }
+          # 1. In a panel, as installed: the status icons.
+          HOME=/tmp/home bash install.sh
+          HOME=/tmp/home dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh panel horizontal 300x48
+          check panel
+          # 2. The popup, shown in place of the icons.
+          sed -i 's/preferredRepresentation: compactRepresentation/preferredRepresentation: fullRepresentation/' package/contents/ui/main.qml
+          HOME=/tmp/home bash install.sh
+          HOME=/tmp/home dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" bash /tmp/run.sh popup planar 560x800
+          check popup
+          grep -q "Valance: popup ready" /tmp/popup.log || { echo "::error::the popup never loaded"; exit 1; }
+      - name: Print the screenshots (base64 PNG, for reading from the log)
         if: always()
         run: |
-          echo "SCREENSHOT-BEGIN"; base64 -w 4000 /tmp/valance.png 2>/dev/null; echo "SCREENSHOT-END"
+          for n in panel popup; do
+            echo "SCREENSHOT-BEGIN $n"; base64 -w 4000 "/tmp/$n.png" 2>/dev/null; echo "SCREENSHOT-END"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screenshot
           path: |
-            /tmp/valance.png
-            /tmp/viewer.log
+            /tmp/*.png
+            /tmp/*.log

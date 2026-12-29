@@ -55,7 +55,7 @@ Item {
                     "path": "/org/mpris/MediaPlayer2",
                     "iface": "org.freedesktop.DBus.Properties",
                     "member": "Get",
-                    "arguments": [new DBus.string("org.mpris.MediaPlayer2.Player"), new DBus.string("PlaybackStatus")],
+                    "arguments": ["org.mpris.MediaPlayer2.Player", "PlaybackStatus"],
                     "signature": "ss",
                 }, status => {
                     if (String(status.value) === "Playing" && playingOne === "") {

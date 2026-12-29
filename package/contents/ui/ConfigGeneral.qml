@@ -12,8 +12,14 @@ KCMUtils.SimpleKCM {
     property alias cfg_lightColorScheme: light.text
     property alias cfg_darkColorScheme: dark.text
     property string cfg_unlockedRotationPolicy
+    property alias cfg_showBatteryPercent: showPercent.checked
 
     Kirigami.FormLayout {
+        QQC2.CheckBox {
+            id: showPercent
+            Kirigami.FormData.label: i18n("Panel:")
+            text: i18n("Show battery percentage")
+        }
         QQC2.TextField {
             id: light
             Kirigami.FormData.label: i18n("Light colour scheme:")
