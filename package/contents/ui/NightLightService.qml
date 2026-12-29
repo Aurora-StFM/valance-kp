@@ -17,21 +17,21 @@ Item {
 
     function toggle(): void {
         if (cookie !== 0) {
-            call("uninhibit", [cookie], "u", null);
+            call("uninhibit", [cookie], null);
             cookie = 0;
         } else if (on) {
-            call("inhibit", [], "", reply => { svc.cookie = Number(reply.value); });
+            call("inhibit", [], reply => { svc.cookie = Number(reply.value); });
         }
     }
 
-    function call(member, args, signature, done) {
+    // No "signature": the module looks up the method's own (see AGENTS.md).
+    function call(member, args, done) {
         DBus.SessionBus.asyncCall({
             "service": "org.kde.KWin",
             "path": "/org/kde/KWin/NightLight",
             "iface": "org.kde.KWin.NightLight",
             "member": member,
             "arguments": args,
-            "signature": signature,
         }, reply => { if (done) done(reply); props.updateAll(); }, () => props.updateAll());
     }
 

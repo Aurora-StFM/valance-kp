@@ -32,10 +32,10 @@ Item {
             "path": "/org/kde/ScreenBrightness/" + displayName,
             "iface": "org.kde.ScreenBrightness.Display",
             "member": "SetBrightness",
-            // Plain values: with a signature, the module converts each one
-            // itself (a wrapped DBus.int32 would turn into 0).
+            // No "signature": the module then looks the method up (D-Bus
+            // introspection) and encodes plain values to match. A signature
+            // describes all arguments as one value, so "iu" sent nothing.
             "arguments": [target, 1], // flags 1: no on-screen indicator
-            "signature": "iu",
         });
     }
 

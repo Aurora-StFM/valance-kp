@@ -56,7 +56,6 @@ Item {
                     "iface": "org.freedesktop.DBus.Properties",
                     "member": "Get",
                     "arguments": ["org.mpris.MediaPlayer2.Player", "PlaybackStatus"],
-                    "signature": "ss",
                 }, status => {
                     if (String(status.value) === "Playing" && playingOne === "") {
                         playingOne = name;
