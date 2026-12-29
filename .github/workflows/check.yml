@@ -11,7 +11,7 @@ jobs:
       - name: Install Plasma
         run: >
           dnf -y install --setopt=install_weak_deps=False
-          plasma-workspace plasma-sdk plasma-nm plasma-pa bluez-qt powerdevil kscreen libkscreen
+          plasma-workspace plasma-sdk plasma-nm plasma-pa kf6-bluez-qt powerdevil kscreen libkscreen
           kf6-kcmutils qt6-qtdeclarative-devel xorg-x11-server-Xvfb ImageMagick dbus-daemon
           breeze-icon-theme google-noto-sans-fonts which
       - name: Parse every QML file
