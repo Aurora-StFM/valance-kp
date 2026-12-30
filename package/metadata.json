@@ -11,7 +11,7 @@
         "Id": "io.github.aurora_stfm.valance",
         "License": "GPL-3.0-or-later",
         "Name": "Valance",
-        "Version": "0.2.1",
+        "Version": "0.2.2",
         "Website": "https://github.com/Aurora-StFM/valance-kp"
     },
     "KPackageStructure": "Plasma/Applet",

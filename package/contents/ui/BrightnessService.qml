@@ -14,7 +14,13 @@ Item {
     }
     readonly property var displayProperties: displayLoader.item ? displayLoader.item.properties : null
     readonly property int maximum: Number(displayProperties?.MaxBrightness ?? 0)
-    property int brightness: 0
+    // PowerDevil's value, followed directly: the property map fills in
+    // after an asynchronous GetAll, and gives no change signal for that.
+    readonly property int systemBrightness: Number(displayProperties?.Brightness ?? 0)
+    // What the user just set, shown until PowerDevil reports it.
+    property int requested: -1
+    readonly property int brightness: requested >= 0 ? requested : systemBrightness
+    onSystemBrightnessChanged: requested = -1
     readonly property bool available: displayName !== "" && maximum > 0
 
     // 0..1, for the slider.
@@ -26,7 +32,8 @@ Item {
         }
         // Not quite off: a black screen can't be turned up by touch.
         const target = Math.max(1, Math.round(value * maximum));
-        brightness = target;
+        requested = target;
+        settle.restart();
         DBus.SessionBus.asyncCall({
             "service": "org.kde.ScreenBrightness",
             "path": "/org/kde/ScreenBrightness/" + displayName,
@@ -36,7 +43,7 @@ Item {
             // introspection) and encodes plain values to match. A signature
             // describes all arguments as one value, so "iu" sent nothing.
             "arguments": [target, 1], // flags 1: no on-screen indicator
-        });
+        }, () => displayLoader.item?.updateAll(), () => displayLoader.item?.updateAll());
     }
 
     function refresh(): void {
@@ -61,17 +68,15 @@ Item {
             service: "org.kde.ScreenBrightness"
             path: "/org/kde/ScreenBrightness/" + svc.displayName
             iface: "org.kde.ScreenBrightness.Display"
-            onPropertyMapChanged: svc.brightness = Number(properties.Brightness ?? 0)
         }
     }
 
-    Connections {
-        target: svc.displayProperties
-        function onValueChanged(key, value) {
-            if (key === "Brightness") {
-                svc.brightness = Number(value);
-            }
-        }
+    // If PowerDevil never reports back (it was already at that value),
+    // go back to its value.
+    Timer {
+        id: settle
+        interval: 1500
+        onTriggered: svc.requested = -1
     }
 
     // Changes from the brightness keys and other apps.
@@ -81,9 +86,10 @@ Item {
         path: "/org/kde/ScreenBrightness"
         iface: "org.kde.ScreenBrightness"
 
+        // Read the value again; the display object may not announce it.
         function dbusBrightnessChanged(name, value, client, context) {
             if (String(name) === svc.displayName) {
-                svc.brightness = Number(value);
+                displayLoader.item?.updateAll();
             }
         }
     }

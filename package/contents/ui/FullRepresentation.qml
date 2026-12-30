@@ -25,6 +25,9 @@ PlasmaExtras.Representation {
     Layout.preferredWidth: Kirigami.Units.gridUnit * 28
     Layout.minimumWidth: Kirigami.Units.gridUnit * 24
     Layout.preferredHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2 + (header ? header.implicitHeight : 0)
+    // Fixed to the content, so Plasma grows the popup when toggles appear
+    // (services can start after plasmashell on a fresh boot).
+    Layout.minimumHeight: Layout.preferredHeight
     Layout.maximumHeight: Layout.preferredHeight
 
     collapseMarginsHint: true
