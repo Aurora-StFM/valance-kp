@@ -17,13 +17,13 @@ D-Bus (PowerDevil's screen brightness, UPower, power-profiles-daemon,
 NetworkManager, BlueZ, KWin, MPRIS). There is nothing to compile, so the
 same package works on x86 and ARM, on Fedora KDE, Kinoite and Bazzite.
 
-Made for the [Surface Pro X Fedora kit](https://github.com/Aurora-StFM/surface-pro-x-fedora),
+Made for the [Surface Pro X Fedora kit](https://github.com/PolarisBa/surface-pro-x-fedora),
 but not tied to it.
 
 ## Installing
 
 ```bash
-git clone https://github.com/Aurora-StFM/valance-kp.git
+git clone https://github.com/PolarisBa/valance-kp.git
 cd valance-kp
 ./install.sh
 ```
